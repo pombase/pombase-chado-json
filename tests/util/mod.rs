@@ -146,6 +146,7 @@ pub fn make_test_gene(uniquename: &str, name: Option<&str>) -> GeneDetails {
         subset_termids: HashSet::new(),
         gene_history: vec![],
         split_by_parent_groups: HashMap::new(),
+        gene_external_references: vec![],
     }
 }
 

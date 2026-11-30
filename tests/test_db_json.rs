@@ -763,9 +763,16 @@ fn get_test_config() -> Config {
     config
 }
 
+fn get_test_build_config() -> BuildConfig {
+    BuildConfig {
+         gene_specific_external_refs: HashMap::new(),
+    }
+}
+
 fn get_test_web_data() -> WebData {
     let raw = get_test_raw();
     let config = get_test_config();
+    let build_config = get_test_build_config();
     let domain_data = DomainData {
         interproscan_version: "5.69-101.0".into(),
         domains_by_id: HashMap::new(),
@@ -786,7 +793,7 @@ fn get_test_web_data() -> WebData {
                                            None, None,
                                            chado_queries,
                                            orcid_name_map, HashMap::new(),
-                                           vec![], &config);
+                                           vec![], &config, &build_config);
     web_data_build.get_web_data()
 }
 

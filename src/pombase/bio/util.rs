@@ -878,5 +878,6 @@ fn make_test_gene() -> GeneDetails {
         subset_termids: std::collections::HashSet::new(),
         gene_history: vec![],
         split_by_parent_groups: HashMap::new(),
+        gene_external_references: vec![],
     }
 }
