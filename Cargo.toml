@@ -49,7 +49,7 @@ rand = "0.10"
 arrow = "60"
 arrow-array = "60"
 arrow-schema = "60"
-parquet = "60"
+parquet = { version = "60", default-features = false, features = ["arrow", "zstd"] }
 
 [dependencies.rusqlite]
 version = "0.43"
