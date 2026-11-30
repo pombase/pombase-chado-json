@@ -49,6 +49,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     opts.optflag("h", "help", "print this help message");
     opts.optopt("c", "config-file", "Configuration file name", "CONFIG");
+    opts.optopt("", "build-config-file", "Build-time configuration file name", "BUILD_CONFIG");
     opts.optopt("C", "doc-config-file",
                 "Documentation configuration file name", "DOC_CONFIG");
     opts.optopt("p", "postgresql-connection-string",
@@ -98,6 +99,11 @@ async fn main() -> Result<(), Box<dyn Error>> {
         print_usage(&program, opts);
         process::exit(1);
     }
+    if !matches.opt_present("build-config-file") {
+        println!("no --build-config-file option");
+        print_usage(&program, opts);
+        process::exit(1);
+    }
     if !matches.opt_present("doc-config-file") {
         println!("no --doc-config-file option");
         print_usage(&program, opts);
@@ -125,6 +131,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     }
 
     let config = Config::read(&matches.opt_str("c").unwrap());
+    let build_config = BuildConfig::read(&matches.opt_str("build-config-file").unwrap());
     let doc_config = DocConfig::read(&matches.opt_str("C").unwrap());
     let connection_string = matches.opt_str("p").unwrap();
     let maybe_uniprot_file = matches.opt_str("uniprot-data-file");
@@ -209,7 +216,8 @@ async fn main() -> Result<(), Box<dyn Error>> {
                                            orcid_name_map,
                                            community_reviewers,
                                            gocam_models,
-                                           &config);
+                                           &config,
+                                           &build_config);
     let web_data = web_data_build.get_web_data();
 
     match web_data.write(&config, &go_eco_mapping, &doc_config, &output_dir) {

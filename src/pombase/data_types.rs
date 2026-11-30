@@ -1615,6 +1615,8 @@ pub struct GeneDetails {
 
     #[serde(skip_serializing_if="Vec::is_empty", default)]
     pub gene_history: Vec<GeneHistoryEntry>,
+
+    pub gene_external_references: Vec<GeneExtRef>,
 }
 
 fn feature_aa_count(feats: &Vec<AssignedByPeptideRange>) -> usize {

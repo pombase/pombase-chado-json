@@ -83,6 +83,7 @@ pub struct WebDataBuild<'a> {
     community_reviewers_map: HashMap<GoCamId, HashSet<CuratorOrcid>>,
     gocam_models: Vec<GoCamModel>,
     config: &'a Config,
+    build_config: &'a BuildConfig,
 
     genes: UniquenameGeneMap,
     genotypes: DisplayUniquenameGenotypeMap,
@@ -924,7 +925,9 @@ impl <'a> WebDataBuild<'a> {
                orcid_name_map: HashMap<CuratorOrcid, FlexStr>,
                community_reviewers_map: HashMap<GoCamId, HashSet<CuratorOrcid>>,
                gocam_models: Vec<GoCamModel>,
-               config: &'a Config) -> WebDataBuild<'a>
+               config: &'a Config,
+               build_config: &'a BuildConfig)
+       -> WebDataBuild<'a>
     {
         WebDataBuild {
             raw,
@@ -940,6 +943,7 @@ impl <'a> WebDataBuild<'a> {
             community_reviewers_map,
             gocam_models,
             config,
+            build_config,
 
             genes: BTreeMap::new(),
             genotypes: HashMap::new(),
@@ -2117,6 +2121,11 @@ phenotypes, so just the first part of this extension will be used:
                 vec![]
             };
 
+        let gene_external_references =
+            self.build_config.gene_specific_external_refs.get(&gene_uniquename)
+                .map(|v| v.to_owned())
+                .unwrap_or_default();
+
         let gene_feature = GeneDetails {
             uniquename: gene_uniquename,
             name: feat.name.clone(),
@@ -2189,6 +2198,7 @@ phenotypes, so just the first part of this extension will be used:
             split_by_parent_groups: HashMap::new(),
 
             gene_history,
+            gene_external_references,
         };
 
         self.genes.insert(feat.uniquename.clone(), gene_feature);
@@ -7217,6 +7227,10 @@ phenotypes, so just the first part of this extension will be used:
         self.gene_expression_measurements = measurements;
     }
 
+    fn add_gene_specific_ext_refs(&mut self) {
+
+    }
+
     fn set_chromosome_gene_counts(&mut self) {
         let mut counts = HashMap::new();
         let mut coding_counts = HashMap::new();
@@ -8348,6 +8362,7 @@ phenotypes, so just the first part of this extension will be used:
         self.make_subsets();
         self.sort_chromosome_genes();
         self.set_gene_expression_measurements();
+        self.add_gene_specific_ext_refs();
 
         self.report_missing_frameshift_quals();
 

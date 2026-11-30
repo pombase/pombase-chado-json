@@ -720,3 +720,34 @@ impl GoEcoMapping {
             .map(FlexStr::from)
     }
 }
+
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct GeneExtRef {
+    pub external_id: FlexStr,
+    pub title: FlexStr,
+    pub xref_config_key: FlexStr,
+}
+
+#[derive(Deserialize, Clone, Debug)]
+pub struct BuildConfig {
+  pub gene_specific_external_refs: HashMap<GeneUniquename, Vec<GeneExtRef>>,
+}
+
+impl BuildConfig {
+    pub fn read(build_config_file_name: &str) -> BuildConfig {
+        let file = match File::open(build_config_file_name) {
+            Ok(file) => file,
+            Err(err) => {
+                panic!("Failed to read {}: {}\n", build_config_file_name, err)
+            }
+        };
+        let reader = BufReader::new(file);
+
+        match serde_json::from_reader(reader) {
+            Ok(config) => config,
+            Err(err) => {
+                panic!("failed to parse {}: {}", build_config_file_name, err)
+            },
+        }
+    }
+}
