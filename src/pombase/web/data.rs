@@ -1959,7 +1959,8 @@ impl WebData {
         Ok(())
     }
 
-    pub fn write(self, config: &Config, go_eco_mappping: &GoEcoMapping,
+    pub fn write(self, config: &Config, build_config: &BuildConfig,
+                 go_eco_mappping: &GoEcoMapping,
                  doc_config: &DocConfig, output_dir: &str)
                  -> Result<(), io::Error>
     {
@@ -2000,7 +2001,7 @@ impl WebData {
 
         let misc_path = self.create_dir(output_dir, "misc")?;
 
-        write_go_annotation_files(&self.api_maps, config, &self,
+        write_go_annotation_files(&self.api_maps, config, build_config, &self,
                                   &self.api_maps.metadata.db_creation_datetime,
                                   go_eco_mappping, &self.genes,
                                   &misc_path)?;

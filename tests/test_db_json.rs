@@ -765,7 +765,10 @@ fn get_test_config() -> Config {
 
 fn get_test_build_config() -> BuildConfig {
     BuildConfig {
-         gene_specific_external_refs: HashMap::new(),
+        export: BuildConfigExport {
+            gaf_export_by_source_file: vec![],
+        },
+        gene_specific_external_refs: HashMap::new(),
     }
 }
 

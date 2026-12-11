@@ -220,7 +220,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
                                            &build_config);
     let web_data = web_data_build.get_web_data();
 
-    match web_data.write(&config, &go_eco_mapping, &doc_config, &output_dir) {
+    match web_data.write(&config, &build_config, &go_eco_mapping, &doc_config, &output_dir) {
         Ok(_) => (),
         Err(e) => {
             panic!("error while writing: {}", e);

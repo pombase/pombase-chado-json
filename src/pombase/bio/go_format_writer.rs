@@ -57,6 +57,7 @@ fn write_tsv_lines(writer: &mut dyn io::Write, lines: &Vec<Vec<String>>)
 
 #[allow(clippy::too_many_arguments)]
 pub fn write_go_annotation_files(api_maps: &APIMaps, config: &Config,
+                                 build_config: &BuildConfig,
                                  data_lookup: &dyn DataLookup,
                                  db_creation_datetime: &FlexStr,
                                  go_eco_mappping: &GoEcoMapping,
@@ -88,6 +89,12 @@ pub fn write_go_annotation_files(api_maps: &APIMaps, config: &Config,
     let comments_gaf_file_name = format!("{}/canto_go_annotations_with_comments.tsv", output_dir);
     let comments_gaf_parquet_file_name = format!("{}/canto_go_annotations_with_comments.parquet", output_dir);
 
+    let by_source_file_conf = &build_config.export.gaf_export_by_source_file;
+
+    let by_source_file_output_names: Vec<_> = by_source_file_conf.iter()
+        .map(|source_file_name| format!("{}/filtered_{}", output_dir, source_file_name))
+        .collect();
+
     let gpi_file = File::create(gpi_file_name).expect("Unable to open file");
     let gpad_file = File::create(gpad_file_name).expect("Unable to open file");
     let pombase_gaf_file =
@@ -107,6 +114,10 @@ pub fn write_go_annotation_files(api_maps: &APIMaps, config: &Config,
     let comments_gaf_parquet_file =
         File::create(comments_gaf_parquet_file_name).expect("Unable to open file");
 
+    let by_source_files: Vec<_> = by_source_file_output_names.into_iter()
+        .map(|file_name| File::create(file_name).expect("Unable to open output file"))
+        .collect();
+
     let mut gpi_writer = BufWriter::new(&gpi_file);
     let mut gpad_writer = BufWriter::new(&gpad_file);
     let mut extended_pombase_gaf_writer = BufWriter::new(&extended_pombase_gaf_file);
@@ -117,6 +128,10 @@ pub fn write_go_annotation_files(api_maps: &APIMaps, config: &Config,
     let mut standard_gaf_parquet_writer = BufWriter::new(&standard_gaf_parquet_file);
     let mut comments_gaf_writer = BufWriter::new(&comments_gaf_file);
     let mut comments_gaf_parquet_writer = BufWriter::new(&comments_gaf_parquet_file);
+
+    let mut by_source_writers: Vec<_> = by_source_files.into_iter()
+        .map(BufWriter::new)
+        .collect();
 
     let generated_by = format!("!generated-by: {}\n", database_name);
     let iso_date = db_creation_datetime.replace(' ', "T");
@@ -165,6 +180,14 @@ pub fn write_go_annotation_files(api_maps: &APIMaps, config: &Config,
     let mut standard_gaf_lines = vec![];
     let mut comments_gaf_lines = vec![];
 
+    let mut by_source_gaf_lines_vec: Vec<Vec<Vec<String>>> = by_source_file_conf.iter()
+        .map(|_| vec![])
+        .collect();
+
+    let keep_all_filter = |_: &OntAnnotationDetail| {
+        true
+    };
+
     for gene_details in genes.values() {
         if gene_details.taxonid != load_org_taxonid {
             continue;
@@ -207,6 +230,7 @@ pub fn write_go_annotation_files(api_maps: &APIMaps, config: &Config,
                                         ExportCommentsMode::NoExport,
                                         gene_details,
                                         aspect_name,
+                                        &keep_all_filter,
                                         &mut pombase_gaf_lines);
             make_gene_association_lines(config,
                                         data_lookup,
@@ -214,6 +238,7 @@ pub fn write_go_annotation_files(api_maps: &APIMaps, config: &Config,
                                         ExportCommentsMode::NoExport,
                                         gene_details,
                                         aspect_name,
+                                        &keep_all_filter,
                                         &mut extended_pombase_gaf_lines);
             make_gene_association_lines(config,
                                         data_lookup,
@@ -221,6 +246,7 @@ pub fn write_go_annotation_files(api_maps: &APIMaps, config: &Config,
                                         ExportCommentsMode::NoExport,
                                         gene_details,
                                         aspect_name,
+                                        &keep_all_filter,
                                         &mut standard_gaf_lines);
             make_gene_association_lines(config,
                                         data_lookup,
@@ -228,7 +254,29 @@ pub fn write_go_annotation_files(api_maps: &APIMaps, config: &Config,
                                         ExportCommentsMode::Export,
                                         gene_details,
                                         aspect_name,
+                                        &keep_all_filter,
                                         &mut comments_gaf_lines);
+
+            for (idx, conf_source_file) in by_source_file_conf.iter().enumerate() {
+                let prop_keep_filter = |annotation: &OntAnnotationDetail| {
+                    let Some(ref annotation_source_file) = annotation.source_file
+                    else {
+                        return false;
+                    };
+                    annotation_source_file == conf_source_file
+                };
+
+                let by_source_gaf_lines = &mut by_source_gaf_lines_vec[idx];
+
+                make_gene_association_lines(config,
+                                            data_lookup,
+                                            GpadGafWriteMode::PomBaseGaf,
+                                            ExportCommentsMode::NoExport,
+                                            gene_details,
+                                            aspect_name,
+                                            &prop_keep_filter,
+                                            by_source_gaf_lines);
+            }
         }
     }
 
@@ -236,6 +284,12 @@ pub fn write_go_annotation_files(api_maps: &APIMaps, config: &Config,
     write_tsv_lines(&mut extended_pombase_gaf_writer, &extended_pombase_gaf_lines)?;
     write_tsv_lines(&mut standard_gaf_writer, &standard_gaf_lines)?;
     write_tsv_lines(&mut comments_gaf_writer, &comments_gaf_lines)?;
+
+    for (idx, _) in by_source_file_conf.iter().enumerate() {
+        let by_source_writer = &mut by_source_writers[idx];
+        let by_source_gaf_lines = &by_source_gaf_lines_vec[idx];
+        write_tsv_lines(by_source_writer, by_source_gaf_lines)?;
+    }
 
     write_parquet(&mut pombase_gaf_parquet_writer, &standard_gaf_header_parts,
                   &pombase_gaf_lines)?;
@@ -897,6 +951,7 @@ pub fn make_gene_association_lines(config: &Config,
                                    export_comments: ExportCommentsMode,
                                    gene_details: &GeneDetails,
                                    cv_name: &FlexStr,
+                                   keep_filter: &dyn Fn(&OntAnnotationDetail) -> bool,
                                    lines: &mut Vec<Vec<String>>) {
     let database_name = config.database_name.to_std_string();
 
@@ -910,6 +965,10 @@ pub fn make_gene_association_lines(config: &Config,
             for annotation_id in &term_annotation.annotations {
                 let annotation_detail = data_lookup.get_annotation_detail(*annotation_id)
                     .unwrap_or_else(|| panic!("can't find annotation {}", annotation_id));
+
+                if !keep_filter(&annotation_detail) {
+                    continue;
+                }
 
                 let Some(line_parts) = make_gaf_line(config, data_lookup, write_mode,
                                                      export_comments, gene_details,
@@ -995,8 +1054,12 @@ pub fn write_go_annotation_format(tsv_writer: &mut dyn io::Write,
 
     let mut lines = vec![];
 
+    let keep_all_filter = |_: &OntAnnotationDetail| {
+        true
+    };
+
     make_gene_association_lines(config, data_lookup, write_mode, export_comments,
-                                gene_details, cv_name, &mut lines);
+                                gene_details, cv_name, &keep_all_filter, &mut lines);
 
     write_tsv_lines(tsv_writer, &lines)?;
 

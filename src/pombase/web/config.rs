@@ -729,8 +729,14 @@ pub struct GeneExtRef {
 }
 
 #[derive(Deserialize, Clone, Debug)]
+pub struct BuildConfigExport {
+    pub gaf_export_by_source_file: Vec<FlexStr>,
+}
+
+#[derive(Deserialize, Clone, Debug)]
 pub struct BuildConfig {
-  pub gene_specific_external_refs: HashMap<GeneUniquename, Vec<GeneExtRef>>,
+    pub export: BuildConfigExport,
+    pub gene_specific_external_refs: HashMap<GeneUniquename, Vec<GeneExtRef>>,
 }
 
 impl BuildConfig {
