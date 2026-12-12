@@ -523,6 +523,7 @@ fn make_phenotype_annotation(api_data: &dyn DataLookup,
         genotype_display_name: gd.display_name.clone(),
         genotype_name: gd.name.clone(),
         genotype_loci: gd.loci.iter().map(|l| make_locus(api_data, l)).collect(),
+        genotype_comments: gd.comments.clone(),
         genes,
         is_diploid,
         is_multi_locus,
@@ -960,6 +961,8 @@ pub struct PublicAPIPhenotypeAnnotation {
     #[serde(skip_serializing_if="Option::is_none")]
     pub genotype_name: Option<FlexStr>,
     pub genotype_loci: Vec<PublicAPIGenotypeLocus>,
+    #[serde(skip_serializing_if="BTreeSet::is_empty", default)]
+    pub genotype_comments: BTreeSet<FlexStr>,
     pub genes: Vec<PublicAPIGeneShort>,
     pub is_diploid: bool,
     pub is_multi_locus: bool,

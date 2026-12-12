@@ -1933,7 +1933,8 @@ pub struct GenotypeDetails {
     pub name: Option<FlexStr>,
     pub taxonid: u32,
     pub loci: Vec<GenotypeLocus>,
-    pub comment: Option<FlexStr>,
+    #[serde(skip_serializing_if="BTreeSet::is_empty", default)]
+    pub comments: BTreeSet<FlexStr>,
     pub ploidiness: Ploidiness,
     pub cv_annotations: OntAnnotationMap,
 

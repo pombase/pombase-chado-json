@@ -2511,7 +2511,7 @@ phenotypes, so just the first part of this extension will be used:
                                            genotype_display_uniquename.clone());
 
         let mut ploidiness = Ploidiness::Haploid;
-        let mut comment: Option<FlexStr> = None;
+        let mut comments: Vec<FlexStr> = vec![];
 
         let organism = make_organism(&feat.organism);
 
@@ -2544,21 +2544,21 @@ phenotypes, so just the first part of this extension will be used:
                 }
             } else if prop.prop_type.name == "genotype_comment"
             && let Some(ref comment_ref) = prop.value {
-                comment = Some(comment_ref.to_shared_str());
+                comments.push(comment_ref.to_shared_str());
             }
         }
 
         let display_uniquename = genotype_display_uniquename.to_shared_str();
 
-        self.genotypes.insert(display_uniquename.clone(),
-                              GenotypeDetails {
+        self.genotypes.entry(display_uniquename.clone())
+            .or_insert_with(|| GenotypeDetails {
                                   display_uniquename,
                                   display_name,
                                   name: feat.name.as_ref().map(|s| s.to_shared_str()),
                                   taxonid: organism.taxonid,
                                   loci,
                                   ploidiness,
-                                  comment,
+                                  comments: BTreeSet::new(),
                                   cv_annotations: HashMap::new(),
                                   double_mutant_genetic_interactions: HashMap::new(),
                                   rescue_genetic_interactions: HashMap::new(),
@@ -2570,7 +2570,8 @@ phenotypes, so just the first part of this extension will be used:
                                   terms_by_termid: HashMap::new(),
                                   annotation_details: HashMap::new(),
                                   annotation_count: 0,
-                              });
+                              })
+           .comments.extend(comments.into_iter());
     }
 
     fn store_allele_details(&mut self, feat: &Feature) {
