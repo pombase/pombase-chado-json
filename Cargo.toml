@@ -52,7 +52,7 @@ arrow-schema = "60"
 parquet = { version = "60", default-features = false, features = ["arrow", "zstd"] }
 
 [dependencies.rusqlite]
-version = "0.43"
+version = "0.44"
 default-features = false
 features = ["serde_json"]
 
