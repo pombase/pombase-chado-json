@@ -2571,7 +2571,7 @@ phenotypes, so just the first part of this extension will be used:
                                   annotation_details: HashMap::new(),
                                   annotation_count: 0,
                               })
-           .comments.extend(comments.into_iter());
+           .comments.extend(comments);
     }
 
     fn store_allele_details(&mut self, feat: &Feature) {
