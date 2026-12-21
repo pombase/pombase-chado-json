@@ -535,11 +535,11 @@ fn make_cv_summary(cv_config: &CvConfig,
             // works correctly:
             // See: https://github.com/pombase/pombase-chado/issues/1393
             if a1.genes.len() == 1 && a2.genes.len() == 1 {
-                let g1 = a1.genes.iter().next().unwrap();
-                let g2 = a2.genes.iter().next().unwrap();
+                let g1 = a1.genes.first().unwrap();
+                let g2 = a2.genes.first().unwrap();
 
                 if g1 != g2 {
-                    return g1.cmp(&g2);
+                    return g1.cmp(g2);
                 }
             }
 
