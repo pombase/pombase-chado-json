@@ -40,7 +40,7 @@ extern crate serde_derive;
 
 extern crate pombase;
 
-use std::{collections::{HashMap, HashSet, BTreeSet}, process, sync::Arc, time::Duration};
+use std::{collections::{BTreeSet, HashMap, HashSet}, process, str::FromStr, sync::Arc, time::Duration};
 
 use getopts::Options;
 
@@ -214,7 +214,7 @@ async fn get_protein_features(Path((scope, gene_uniquename)): Path<(String, Stri
        -> impl IntoResponse
 {
     let scope =
-        match ProteinViewType::try_from(scope.as_ref()) {
+        match ProteinViewType::from_str(scope.as_ref()) {
             Ok(val) => val,
             Err(err) => {
                 eprintln!("get_protein_features(): {}", err);

@@ -3,6 +3,7 @@ use std::collections::{HashMap, HashSet, BTreeMap, BTreeSet};
 use std::fmt::Display;
 use std::fmt;
 use std::num::NonZeroUsize;
+use std::str::FromStr;
 use std::sync::Arc;
 
 use pombase_gocam::overlaps::GoCamNodeOverlap;
@@ -2708,9 +2709,9 @@ pub enum ProteinViewType {
     Modifications,
 }
 
-impl TryFrom<&str> for ProteinViewType {
-    type Error = String;
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+impl FromStr for ProteinViewType {
+    type Err = String;
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         match value {
             "full" => Ok(ProteinViewType::Full),
             "widget" => Ok(ProteinViewType::Widget),
