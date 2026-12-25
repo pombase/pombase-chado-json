@@ -1977,9 +1977,9 @@ dependencies = [
 
 [[package]]
 name = "pombase-gocam"
-version = "0.142.0"
+version = "0.147.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b5435f75cfa6021666857cd9e6b39438af03649f8943304e8d491a12a84324f9"
+checksum = "9eaaab2df8e6cf833b021c6d9cf2981ae115209534a0697805fdb129586d0913"
 dependencies = [
  "petgraph",
  "phf 0.11.3",
@@ -1993,8 +1993,8 @@ dependencies = [
 
 [[package]]
 name = "pombase-gocam-process"
-version = "0.178.0"
-source = "git+https://github.com/pombase/pombase-gocam-process.git#6ec3e2ef2a666bf2f498235893af368c87eff12d"
+version = "0.180.0"
+source = "git+https://github.com/pombase/pombase-gocam-process.git#654b31de21f75cb8ad3a7abd813defaaaf29c746"
 dependencies = [
  "itertools 0.14.0",
  "lazy_static",
