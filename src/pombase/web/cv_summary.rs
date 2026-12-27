@@ -534,12 +534,19 @@ fn make_cv_summary(cv_config: &CvConfig,
             // include the gene in the ordering so that remove_redundant_summary_rows()
             // works correctly:
             // See: https://github.com/pombase/pombase-chado/issues/1393
-            if a1.genotype.is_none() && a1.genes.len() == 1 && a2.genes.len() == 1 {
-                let g1 = a1.genes.first().unwrap();
-                let g2 = a2.genes.first().unwrap();
+            if let Some(ref genotype_1_uniquename) = a1.genotype &&
+                let Some(ref genotype_2_uniquename) = a2.genotype {
+                if genotype_1_uniquename != genotype_2_uniquename {
+                    return genotype_1_uniquename.cmp(genotype_2_uniquename);
+                }
+            } else {
+                if a1.genes.len() == 1 && a2.genes.len() == 1 {
+                    let g1 = a1.genes.first().unwrap();
+                    let g2 = a2.genes.first().unwrap();
 
-                if g1 != g2 {
-                    return g1.cmp(g2);
+                    if g1 != g2 {
+                        return g1.cmp(g2);
+                    }
                 }
             }
 
